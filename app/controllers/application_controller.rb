@@ -25,7 +25,7 @@ class ApplicationController < ActionController::Base
   def check_login
     return unless current_user && request.path == '/'
 
-    redirect_to logout_path
+    redirect_to bookmarks_path
   end
 
   def configure_permitted_parameters
