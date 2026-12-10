@@ -46,9 +46,19 @@ module Rest
       begin
         response = RestClient::Request.execute(params)
         JSON.parse(response.body, symbolize_names: true)
-      rescue StandardError => e
-        Rails.logger.error e
+      rescue RestClient::ExceptionWithResponse => e
+        Rails.logger.error("External API error: status= #{e.status} body= #{e.response.body}")
         JSON.parse(e.response.body, symbolize_names: true)
+      rescue JSON::ParserError => e
+        Rails.logger.error("Invalid JSON response from external API: #{e.message}")
+        {
+          error: 'invalid_external_response'
+        }
+      rescue StandardError => e
+        Rails.logger.error("External API request failed: #{e.class} - #{e.message}")
+        {
+          error: 'external_api_error'
+        }
       end
     end
 
