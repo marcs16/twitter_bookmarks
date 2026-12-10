@@ -17,7 +17,7 @@
           <%  if user_signed_in? %>
             <p class="px-4"><%= current_user.email %></p><br>
             <a class="underline px-4" href="/billing">Billing</a><br>
-            <%=link_to "Log out", logout_path, method: :get, class:"underline px-4"%>
+            <%=link_to "Logout", logout_path, method: :delete, class:"underline px-4"%>
           <% end %>
         </nav>
         <%= yield %>

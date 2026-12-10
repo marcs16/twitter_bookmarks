@@ -36,9 +36,8 @@ class SessionsController < ApplicationController
     redirect_to bookmarks_path
   end
 
-  def logout
-    current_user = nil
-    session[:user_id] = nil
+  def destroy
+    reset_session
     redirect_to root_path
   end
 end
