@@ -3,10 +3,10 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.1.3'
+ruby '3.1.7'
 
 # Use main development branch of Rails
-gem 'rails', github: 'rails/rails', branch: 'main'
+gem 'rails', '~> 7.1.0', '>= 7.1.4'
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem 'sprockets-rails'
@@ -15,7 +15,7 @@ gem 'sprockets-rails'
 gem 'pg', '~> 1.1'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem 'puma', '~> 5.0'
+gem 'puma', '~> 6.0', '>= 6.6.1'
 
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
 gem 'jsbundling-rails'
@@ -61,7 +61,8 @@ gem 'omniauth-rails_csrf_protection', '~> 1.0', '>= 1.0.1'
 gem 'omniauth-twitter2'
 gem 'pay', '~> 6.3', '>= 6.3.1'
 gem 'rest-client', '~> 2.1', '>= 2.1.0'
-gem 'stripe', '~> 8.1'
+gem 'stripe', '~> 9.4', '>= 9.4.0'
+gem 'dotenv', '~> 2.8', '>= 2.8.0'
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
