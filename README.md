@@ -168,3 +168,7 @@ app/models/user.rb
 ## Notes
 
 This is an experimental integration project built around Twitter/X bookmarks and subscription access. External provider APIs and authentication requirements may have changed since the original implementation, so current provider credentials and API access levels may need adjustment before running the full integration.
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE).
