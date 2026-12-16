@@ -5,7 +5,13 @@ require 'rails_helper'
 RSpec.describe SessionsController, type: :controller do
   describe 'DELETE #destroy' do
     it 'clears the session and redirects to the root page' do
-      session[:user_id] = 123
+      user = User.create!(
+        email: 'user@example.com',
+        password: 'Password123!',
+        twitter_id: '123'
+      )
+
+      session[:user_id] = user.id
 
       delete :destroy
 
