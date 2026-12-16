@@ -1,123 +1,66 @@
 # Twitter Bookmarks
 
-A Ruby on Rails application that connects to the Twitter/X API, retrieves a user's bookmarks, organizes them using context annotations, and gates bookmark access behind a Stripe subscription.
+Twitter Bookmarks is a Ruby on Rails application that connects to the Twitter/X API, retrieves a user's bookmarks, organizes them using context annotations, and restricts bookmark access to users with an active Stripe subscription.
+
+## Features
+
+- Twitter/X OAuth authentication
+- Twitter/X API v2 bookmark retrieval
+- Bookmark filtering using context annotations
+- Stripe subscription checkout
+- Stripe billing portal
+- Subscription-based access control
 
 ## Tech stack
 
-- Ruby 3.1.3
-- Ruby on Rails (main branch at the time of development)
+- Ruby 3.1.7
+- Rails 7.1.4
 - PostgreSQL
 - Devise
-- OmniAuth / Twitter OAuth
+- OmniAuth
 - Twitter API v2
 - RestClient
 - Stripe
-- Pay gem
+- Pay
 - Redis
 - Hotwire / Turbo / Stimulus
 - JavaScript and CSS bundling
 
-## What this project demonstrates
+## Requirements
 
-- OAuth-based authentication with Twitter/X
-- Persisting and refreshing third-party access tokens
-- External API integration through a dedicated client
-- Fetching bookmarks and author information from Twitter API v2
-- Grouping/filtering bookmarks using Twitter context annotations
-- Subscription-gated application features
-- Stripe Checkout integration
-- Stripe customer billing portal integration
-- Separation of third-party HTTP communication from controller behavior
+- Ruby 3.1.7
+- PostgreSQL
+- Redis
+- Twitter/X OAuth credentials
+- Stripe credentials
 
-## Main flow
+## Environment variables
 
-1. A user authenticates through Twitter/X OAuth.
-2. The application creates or updates the local user and stores the provider tokens.
-3. The user must have an active subscription to access bookmarks.
-4. The application requests bookmarks from Twitter API v2.
-5. Bookmark authors are resolved from the API response.
-6. Context annotations are used to build filterable bookmark groups.
+Database:
 
-## Authentication
-
-The application uses Devise for local account behavior and OmniAuth for Twitter/X authentication.
-
-OAuth callback:
-
-```text
-/auth/:provider/callback
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=bookmarks_twitter_development
+DB_NAME_TEST=bookmarks_twitter_test
+DB_USERNAME=postgres
+DB_PASSWORD=
 ```
 
-The callback stores:
+Twitter/X OAuth:
 
-- Twitter/X user ID
-- name and nickname
-- access token
-- refresh token
-- token expiration
-
-## Twitter/X integration
-
-The external API client is implemented in:
-
-```text
-app/controllers/twitter/twitter_client.rb
+```env
+TWITTER_CLIENT_ID=
+TWITTER_CLIENT_SECRET=
 ```
 
-It communicates with:
-
-```text
-https://api.twitter.com/2
-```
-
-The bookmarks request includes:
-
-- tweet context annotations
-- creation date
-- author expansion
-- author profile image
-
-## Bookmark filtering
-
-Bookmarks are grouped using context annotations returned by Twitter/X.
-
-The application builds a key from the annotation domain and entity IDs and can filter bookmarks through the `folder` query parameter.
-
-## Billing
-
-Stripe billing is integrated through the Pay gem.
-
-The application supports:
-
-- subscription checkout
-- promotion codes
-- subscription checks before bookmark access
-- Stripe billing portal access
-
-Relevant routes:
-
-```text
-GET/POST /checkout
-GET      /billing
-```
-
-Required Stripe configuration includes an item/price identifier exposed through:
+Stripe:
 
 ```env
 ITEM_PRICE_ID=
 ```
 
-Additional Stripe credentials must be configured according to the Pay/Stripe setup used by the application.
-
-## Database
-
-The application uses PostgreSQL.
-
-Create and prepare the database:
-
-```bash
-bin/rails db:prepare
-```
+Additional Stripe credentials required by Pay should also be configured for the environment.
 
 ## Setup
 
@@ -134,15 +77,98 @@ Install dependencies:
 bundle install
 ```
 
+Create the local environment file:
+
+```bash
+cp .env.example .env
+```
+
 Prepare the database:
 
 ```bash
 bin/rails db:prepare
 ```
 
-Configure the Twitter/X OAuth credentials, Stripe credentials, and required environment variables before starting the application.
+## Authentication
+
+The application uses Devise for local user behavior and OmniAuth for Twitter/X OAuth.
+
+OAuth callback:
+
+```text
+/auth/twitter2/callback
+```
+
+The application stores:
+
+- Twitter/X user ID
+- name
+- nickname
+- access token
+- refresh token
+- token expiration
+
+## Twitter/X integration
+
+The Twitter/X API client is located at:
+
+```text
+app/services/twitter/client.rb
+```
+
+The reusable HTTP client is located at:
+
+```text
+app/services/http/base_client.rb
+```
+
+The bookmarks request uses Twitter API v2:
+
+```text
+https://api.twitter.com/2/users/:id/bookmarks
+```
+
+Requested fields include:
+
+- context annotations
+- creation date
+- author expansion
+- author profile image
+
+## Bookmark filtering
+
+Bookmarks are grouped using context annotations returned by Twitter/X.
+
+The application builds a key from the annotation domain and entity IDs and can filter bookmarks with the `folder` query parameter.
+
+## Billing
+
+Stripe billing is integrated through the Pay gem.
+
+The application supports:
+
+- subscription checkout
+- promotion codes
+- subscription checks before bookmark access
+- Stripe billing portal access
+
+Relevant routes:
+
+```text
+GET  /checkout
+POST /checkout
+GET  /billing
+```
 
 ## Run
+
+Start Redis:
+
+```bash
+redis-server
+```
+
+Start Rails:
 
 ```bash
 bin/rails server
@@ -154,20 +180,28 @@ Open:
 http://localhost:3000
 ```
 
-## Key backend components
+## Project structure
 
 ```text
-app/controllers/bookmarks_controller.rb
-app/controllers/sessions_controller.rb
-app/controllers/twitter/twitter_client.rb
-app/controllers/checkouts_controller.rb
-app/controllers/billings_controller.rb
-app/models/user.rb
+app/
+  controllers/
+    application_controller.rb
+    bookmarks_controller.rb
+    sessions_controller.rb
+    checkouts_controller.rb
+    billings_controller.rb
+  models/
+    user.rb
+  services/
+    http/
+      base_client.rb
+    twitter/
+      client.rb
 ```
 
 ## Notes
 
-This is an experimental integration project built around Twitter/X bookmarks and subscription access. External provider APIs and authentication requirements may have changed since the original implementation, so current provider credentials and API access levels may need adjustment before running the full integration.
+Twitter/X API access levels and OAuth requirements may change over time. Valid provider credentials and sufficient API access are required to use the bookmarks endpoint.
 
 ## License
 
