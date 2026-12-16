@@ -27,6 +27,8 @@ module Twitter
     attr_reader :user
 
     def headers
+      Twitter::TokenRefresher.new(user).refresh_if_needed!
+
       {
         authorization: "Bearer #{user.token}",
         'User-Agent': 'RailsBookmarksSearch'
