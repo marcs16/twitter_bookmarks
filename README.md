@@ -5,6 +5,7 @@ Twitter Bookmarks is a Ruby on Rails application that connects to the Twitter/X 
 ## Features
 
 - Twitter/X OAuth authentication
+- Automatic access-token refresh using the stored OAuth refresh token
 - Twitter/X API v2 bookmark retrieval
 - Bookmark filtering using context annotations
 - Stripe subscription checkout
@@ -108,6 +109,8 @@ The application stores:
 - refresh token
 - token expiration
 
+Expired access tokens are refreshed through `Twitter::TokenRefresher` before API requests when a refresh token is available.
+
 ## Twitter/X integration
 
 The Twitter/X API client is located at:
@@ -197,7 +200,22 @@ app/
       base_client.rb
     twitter/
       client.rb
+      token_refresher.rb
 ```
+
+## Tests
+
+Run the RSpec suite:
+
+```bash
+bundle exec rspec
+```
+
+The test suite covers the Twitter API client, OAuth token refresh behavior, bookmark subscription access, session logout, and user Stripe metadata.
+
+## Continuous integration
+
+GitHub Actions prepares PostgreSQL and runs the RSpec suite on pushes and pull requests.
 
 ## Notes
 
