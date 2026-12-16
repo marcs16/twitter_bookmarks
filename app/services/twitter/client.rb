@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 module Twitter
-  class TwitterClient < Rest::RestController
+  class Client < Http::BaseClient
+    BASE_URL = 'https://api.twitter.com/2'.freeze
+
     def initialize(user)
       @user = user
     end
 
     def me
-      get '/users/me'
+      get('/users/me')
     end
 
     def bookmarks
@@ -16,20 +18,25 @@ module Twitter
         'expansions': 'author_id',
         'user.fields': 'profile_image_url'
       }.to_query
-      get "/users/#{@user.twitter_id}/bookmarks?#{query_string}"
+
+      get("/users/#{user.twitter_id}/bookmarks?#{query_string}")
     end
 
     private
 
+    attr_reader :user
+
     def headers
+      Twitter::TokenRefresher.new(user).refresh_if_needed!
+
       {
-        authorization: "Bearer #{@user.token}",
-        "User-Agent": 'RailsBookmarksSearch'
+        authorization: "Bearer #{user.token}",
+        'User-Agent': 'RailsBookmarksSearch'
       }
     end
 
-    def set_base_url
-      'https://api.twitter.com/2'
+    def base_url
+      BASE_URL
     end
   end
 end

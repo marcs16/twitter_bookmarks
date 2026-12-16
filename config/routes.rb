@@ -11,6 +11,6 @@ Rails.application.routes.draw do
   resource :checkout, only: %i[show create]
   post '/auth/:provider/callback', to: 'sessions#create'
   get '/auth/:provider/callback', to: 'sessions#create'
-  get '/logout', to: 'sessions#logout'
+  delete '/logout', to: 'sessions#destroy', as: :logout
   root 'static_pages#root'
 end

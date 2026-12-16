@@ -5,15 +5,17 @@ class BookmarksController < ApplicationController
   before_action :require_user_subscription!
 
   def index
-    client = Twitter::TwitterClient.new(current_user)
+    client = Twitter::Client.new(current_user)
+    response = client.bookmarks
+
     @authors = {}
-    @bookmarks = nil
-    if client.bookmarks[:data].present?
-      _bookmarks = client.bookmarks[:includes][:users]
-      _bookmarks.each do |user|
+    @bookmarks = response[:data]
+
+
+    if @bookmarks.present?
+      Array(response.dig(:includes, :users)).each do |user|
         @authors[user[:id]] = user
       end
-      @bookmarks = client.bookmarks[:data]
       @folders = {}
       @bookmarks.each do |bookmark|
         bookmark.fetch(:context_annotations, []).each do |annotation|
@@ -23,7 +25,7 @@ class BookmarksController < ApplicationController
       end
       filter_by_folder if params[:folder].present?
     else
-      # calling response message from response message file whi
+      # calling response message from response message file
       render json: { message: ResponseMessages::NO_BOOKMARKS_FOUND }, status: :not_found
     end
   end
