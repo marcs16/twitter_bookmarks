@@ -2,6 +2,21 @@
 
 Twitter Bookmarks is a Ruby on Rails application that connects to the Twitter/X API, retrieves a user's bookmarks, organizes them using context annotations, and restricts bookmark access to users with an active Stripe subscription.
 
+## Demo walkthrough
+
+The full workflow runs locally with the Twitter/X and Stripe credentials described below; it requires a user with an active subscription and access to the bookmarks endpoint.
+
+1. Complete [setup](#setup), configure provider credentials, start Redis and Rails, and sign in through Twitter/X.
+2. Open bookmarks to retrieve the user's saved posts.
+3. Select a context-annotation folder to filter the displayed posts.
+4. Use checkout and the billing portal to manage subscription access.
+
+For example, a post annotated with domain ID `10`, entity ID `20`, and entity name `Ruby` appears under the folder key `10-20`. Filtering with `?folder=10-20` matches that annotation. This is an illustrative example; the labels and IDs depend on the provider response.
+
+### Design decision
+
+The Twitter client delegates token refresh to a dedicated service before making requests. This keeps refresh behavior separate from bookmark retrieval. Bookmark folders are derived from context annotations returned by the provider, so their availability depends on that data.
+
 ## Features
 
 - Twitter/X OAuth authentication
